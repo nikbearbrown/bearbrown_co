@@ -1,18 +1,16 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { join } from 'path'
-import { existsSync } from 'fs'
-import { sql } from '@/lib/db'
+import tools from '@/.generated/tools.json'
 import { scanHtmlDir } from '@/lib/html-meta'
 
-export const dynamic = 'force-dynamic'
+export const dynamic = 'force-static'
 
-function getArtifactDoc(slug: string) {
-  const dir = join(process.cwd(), 'public', 'artifacts')
-  const filePath = join(dir, `${slug}.html`)
-  if (!existsSync(filePath)) return null
-  const docs = scanHtmlDir(dir)
-  return docs.find(d => d.slug === slug) || null
+const artifactDocs = scanHtmlDir(join(process.cwd(), 'public', 'artifacts'))
+const artifactBySlug = new Map(artifactDocs.map(doc => [doc.slug, doc]))
+export const dynamicParams = false
+export function generateStaticParams() {
+  return [...new Set([...artifactBySlug.keys(), ...tools.map(tool => tool.slug)])].map(slug => ({ slug }))
 }
 
 export async function generateMetadata({
@@ -23,7 +21,7 @@ export async function generateMetadata({
   const { slug } = await params
 
   // Check filesystem first
-  const doc = getArtifactDoc(slug)
+  const doc = artifactBySlug.get(slug)
   if (doc) {
     return {
       title: `${doc.title} - Bear Brown Tools`,
@@ -31,16 +29,8 @@ export async function generateMetadata({
     }
   }
 
-  // Fall back to database
-  try {
-    const rows = await sql`SELECT name, description FROM tools WHERE slug = ${slug}`
-    if (rows.length > 0) {
-      return {
-        title: `${rows[0].name} - Bear Brown Tools`,
-        description: rows[0].description || `${rows[0].name} — AI tool by Bear Brown`,
-      }
-    }
-  } catch {}
+  const tool = tools.find(item => item.slug === slug)
+  if (tool) return { title: `${tool.name} - Bear Brown Tools`, description: tool.description || `${tool.name} — AI tool by Bear Brown` }
 
   return { title: 'Tool - Bear Brown' }
 }
@@ -53,7 +43,7 @@ export default async function ToolPage({
   const { slug } = await params
 
   // Check filesystem first
-  const doc = getArtifactDoc(slug)
+  const doc = artifactBySlug.get(slug)
   if (doc) {
     return (
       <div className="flex flex-col w-full" style={{ minHeight: 'calc(100vh - 4rem)' }}>
@@ -83,13 +73,7 @@ export default async function ToolPage({
     )
   }
 
-  // Fall back to database for link tools
-  let tool
-  try {
-    const rows = await sql`SELECT * FROM tools WHERE slug = ${slug}`
-    if (rows.length > 0) tool = rows[0]
-  } catch {}
-
+  const tool = tools.find(item => item.slug === slug)
   if (!tool) notFound()
 
   // Build iframe src for legacy DB artifacts

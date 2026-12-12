@@ -1,11 +1,11 @@
 import { join } from 'path'
 import { readFileSync } from 'fs'
 import type { Metadata } from 'next'
-import { sql } from '@/lib/db'
+import tools from '@/.generated/tools.json'
 import { scanHtmlDir } from '@/lib/html-meta'
 import ToolsBrowser from './ToolsBrowser'
 
-export const dynamic = 'force-dynamic'
+export const dynamic = 'force-static'
 
 export const metadata: Metadata = {
   title: 'Tools - Bear Brown',
@@ -36,12 +36,10 @@ export default async function ToolsPage() {
   }))
 
   // 2. Database link tools
-  let dbTools: Tool[] = []
-  try {
-    dbTools = await sql`SELECT * FROM tools WHERE tool_type = 'link' ORDER BY created_at DESC`
-  } catch (err) {
-    console.error('[tools/page] Failed to fetch DB tools:', err)
-  }
+  const dbTools: Tool[] = tools
+    .filter(tool => tool.tool_type === 'link')
+    .map(({ id, name, slug, description, claude_url, tags }) =>
+      ({ id, name, slug, description: description ?? '', tool_type: 'link', claude_url, tags: tags ?? [] }))
 
   // 3. Merge, deduplicate by slug (filesystem wins)
   const slugSet = new Set(artifactTools.map(t => t.slug))

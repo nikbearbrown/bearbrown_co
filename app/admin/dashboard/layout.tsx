@@ -43,6 +43,9 @@ export default function AdminDashboardLayout({
             ))}
           </nav>
         </div>
+        <p className="rounded-md border px-4 py-3 text-sm text-muted-foreground">
+          Blog, video, tool, and newsletter edits appear on the public site after the next successful deployment.
+        </p>
         {children}
       </div>
     </div>

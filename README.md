@@ -87,3 +87,20 @@ If you encounter any issues during installation:
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+### Publishing blog posts, videos, tools, and newsletter articles
+
+The authenticated admin tools still save changes to Neon. A successful deployment
+publishes those changes: redeploy after editing or unpublishing content. Until
+then the live site serves the last successful build.
+
+`npm run build` takes a read-only snapshot of the public content, then generates
+the public pages and sitemap. Draft blog posts and videos are omitted.
+The snapshot stays in the gitignored `.generated/` directory and is not served
+as a public file. The public video feed still supports pagination and tag filters
+but reads the same snapshot, not Neon. For local development, run
+`npm run snapshot:public` with the project's `DATABASE_URL` configured before
+starting `npm run dev`, and rerun it when you need fresher content.
+
+A failed snapshot fails the build; do not replace it with an empty catalog.
+The admin and future builds still require the database.

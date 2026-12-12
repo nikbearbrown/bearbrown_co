@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { sql } from '@/lib/db'
+import sections from '@/.generated/sections.json'
 import {
   Card,
   CardContent,
@@ -9,27 +9,9 @@ import {
 } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 
-export const dynamic = 'force-dynamic'
-
-interface Section {
-  id: string
-  title: string
-  slug: string
-  description: string | null
-  substack_url: string
-  article_count: number
-}
-
-async function getSections(): Promise<Section[]> {
-  try {
-    return await sql`SELECT * FROM substack_sections ORDER BY created_at DESC`
-  } catch {
-    return []
-  }
-}
+export const dynamic = 'force-static'
 
 export default async function SubstackPage() {
-  const sections = await getSections()
 
   return (
     <div className="flex flex-col w-full">

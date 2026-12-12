@@ -1,8 +1,8 @@
-import { sql } from '@/lib/db'
+import publishedVideos from '@/.generated/videos.json'
 import type { Metadata } from 'next'
 import VideosBrowser from './VideosBrowser'
 
-export const dynamic = 'force-dynamic'
+export const dynamic = 'force-static'
 
 export const metadata: Metadata = {
   title: 'Videos',
@@ -10,32 +10,10 @@ export const metadata: Metadata = {
 }
 
 export default async function VideosPage() {
-  type Video = { id: string; title: string; description: string | null; youtube_id: string; tags: string[] | null; pinned: boolean; published_at: string | null }
-  let pinned: Video[] = []
-  let videos: Video[] = []
-  let total = 0
-
-  try {
-    pinned = (await sql`
-      SELECT id, title, description, youtube_id, tags, pinned, published_at
-      FROM videos
-      WHERE published = true AND pinned = true
-      ORDER BY published_at DESC
-    `) as Video[]
-    videos = (await sql`
-      SELECT id, title, description, youtube_id, tags, pinned, published_at
-      FROM videos
-      WHERE published = true AND pinned = false
-      ORDER BY published_at DESC
-      LIMIT 5
-    `) as Video[]
-    const countResult = await sql`
-      SELECT COUNT(*)::int AS total FROM videos WHERE published = true AND pinned = false
-    `
-    total = countResult[0]?.total || 0
-  } catch (err) {
-    console.error('[videos/page] Failed to fetch videos:', err)
-  }
+  const pinned = publishedVideos.filter(video => video.pinned)
+  const unpinned = publishedVideos.filter(video => !video.pinned)
+  const videos = unpinned.slice(0, 5)
+  const total = unpinned.length
 
   return (
     <div className="container px-4 md:px-6 mx-auto py-12">

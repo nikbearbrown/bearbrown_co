@@ -1,10 +1,13 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { sql } from '@/lib/db'
+import posts from '@/.generated/posts.json'
 import { getReadingTime } from '@/lib/utils'
 import BlogVizHydrator from '@/components/BlogVizHydrator/BlogVizHydrator'
 
-export const dynamic = 'force-dynamic'
+export const dynamicParams = false
+export function generateStaticParams() { return posts.map(({ slug }) => ({ slug })) }
+
+export const dynamic = 'force-static'
 
 export async function generateMetadata({
   params,
@@ -12,29 +15,24 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  try {
-    const rows = await sql`
-      SELECT title, subtitle, excerpt, cover_image FROM blog_posts WHERE slug = ${slug} AND published = true
-    `
-    if (rows.length > 0) {
-      const post = rows[0]
-      return {
-        title: `${post.title} - Bear Brown`,
+  const post = posts.find(p => p.slug === slug)
+  if (post) {
+    return {
+      title: `${post.title} - Bear Brown`,
+      description: post.excerpt || post.subtitle || post.title,
+      openGraph: {
+        title: post.title,
         description: post.excerpt || post.subtitle || post.title,
-        openGraph: {
-          title: post.title,
-          description: post.excerpt || post.subtitle || post.title,
-          images: post.cover_image ? [post.cover_image] : [],
-        },
-        twitter: {
-          card: 'summary_large_image' as const,
-          title: post.title,
-          description: post.excerpt || post.subtitle || post.title,
-          images: post.cover_image ? [post.cover_image] : [],
-        },
-      }
+        images: post.cover_image ? [post.cover_image] : [],
+      },
+      twitter: {
+        card: 'summary_large_image' as const,
+        title: post.title,
+        description: post.excerpt || post.subtitle || post.title,
+        images: post.cover_image ? [post.cover_image] : [],
+      },
     }
-  } catch {}
+  }
   return { title: 'Blog - Bear Brown' }
 }
 
@@ -53,32 +51,12 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const rows = await sql`SELECT * FROM blog_posts WHERE slug = ${slug} AND published = true`
+  const post = posts.find(p => p.slug === slug)
+  if (!post) notFound()
 
-  if (rows.length === 0) notFound()
-  const post = rows[0]
-
-  // Previous / Next posts
-  let prevPost: { title: string; slug: string } | null = null
-  let nextPost: { title: string; slug: string } | null = null
-
-  try {
-    if (post.published_at) {
-      const prev = await sql`
-        SELECT title, slug FROM blog_posts
-        WHERE published = true AND published_at < ${post.published_at}
-        ORDER BY published_at DESC LIMIT 1
-      `
-      if (prev.length > 0) prevPost = prev[0]
-
-      const next = await sql`
-        SELECT title, slug FROM blog_posts
-        WHERE published = true AND published_at > ${post.published_at}
-        ORDER BY published_at ASC LIMIT 1
-      `
-      if (next.length > 0) nextPost = next[0]
-    }
-  } catch {}
+  const date = post.published_at
+  const prevPost = date ? posts.find(p => p.published_at && Date.parse(p.published_at) < Date.parse(date)) : null
+  const nextPost = date ? [...posts].reverse().find(p => p.published_at && Date.parse(p.published_at) > Date.parse(date)) : null
 
   const readingTime = getReadingTime(post.content || '')
 

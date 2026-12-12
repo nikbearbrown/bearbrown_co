@@ -40,3 +40,7 @@ _scratch/
 
 # YouTube scrape cache (scripts/youtube/sync.py)
 .cache/
+.env*
+
+# Generated, published-only database snapshot (do not commit)
+.generated/

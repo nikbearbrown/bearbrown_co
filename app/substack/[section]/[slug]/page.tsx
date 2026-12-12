@@ -1,8 +1,16 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { sql } from '@/lib/db'
+import sections from '@/.generated/sections.json'
+import articles from '@/.generated/articles.json'
 
-export const dynamic = 'force-dynamic'
+export const dynamicParams = false
+export function generateStaticParams() {
+  return sections.flatMap(section => articles
+    .filter(article => article.section_id === section.id)
+    .map(({ slug }) => ({ section: section.slug, slug })))
+}
+
+export const dynamic = 'force-static'
 
 export default async function ArticlePage({
   params,
@@ -11,15 +19,10 @@ export default async function ArticlePage({
 }) {
   const { section, slug } = await params
 
-  const sectionRows = await sql`SELECT * FROM substack_sections WHERE slug = ${section}`
-  if (sectionRows.length === 0) notFound()
-  const sectionData = sectionRows[0]
-
-  const articleRows = await sql`
-    SELECT * FROM substack_articles WHERE section_id = ${sectionData.id} AND slug = ${slug}
-  `
-  if (articleRows.length === 0) notFound()
-  const article = articleRows[0]
+  const sectionData = sections.find(item => item.slug === section)
+  if (!sectionData) notFound()
+  const article = articles.find(item => item.section_id === sectionData.id && item.slug === slug)
+  if (!article) notFound()
 
   return (
     <div className="flex flex-col w-full">

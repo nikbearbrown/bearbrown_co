@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/check-criteria-stats.mjs",
+    "prebuild": "node scripts/check-criteria-stats.mjs && npm run snapshot:public",
+    "snapshot:public": "node scripts/export-public-content.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
