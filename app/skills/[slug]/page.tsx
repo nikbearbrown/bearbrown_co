@@ -7,6 +7,7 @@ import { skills, getSkill, KIND_LABEL, KIND_BLURB, formatWords, CANON_REPO_URL }
 import { getSkillText } from '@/lib/skill-text'
 import { getAgent } from '@/lib/agent-catalog'
 
+export const dynamic = 'error'
 export const dynamicParams = false
 export function generateStaticParams() { return skills.map(s => ({ slug: s.slug })) }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

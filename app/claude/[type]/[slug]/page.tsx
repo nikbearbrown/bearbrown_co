@@ -5,6 +5,9 @@ import { CLAUDE_TYPES, getType, getTypeSample, sampleSlug } from '@/data/claude-
 import { getAllAuditEntries, getAuditEntry } from '@/lib/ingest'
 import type { AuditEntry, AuditTest } from '@/data/catalog/audit-entry'
 
+export const dynamic = 'error'
+export const dynamicParams = false
+
 interface Props {
   params: Promise<{ type: string; slug: string }>
 }
@@ -97,7 +100,7 @@ export async function generateStaticParams() {
     type.samples.map((sample) => ({ type: type.slug, slug: sampleSlug(sample) })),
   )
 
-  const auditEntries = await getAllAuditEntries().catch(() => [])
+  const auditEntries = await getAllAuditEntries()
   const real = auditEntries.map(e => ({ type: e.typeSlug, slug: e.urlSlug }))
 
   return [...illustrative, ...real]

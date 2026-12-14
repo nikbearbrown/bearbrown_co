@@ -6,6 +6,9 @@ import { getAuditEntriesByType } from '@/lib/ingest'
 import AuditCard from '@/components/AuditCard/AuditCard'
 import SkillSearch from '@/components/SkillSearch/SkillSearch'
 
+export const dynamic = 'error'
+export const dynamicParams = false
+
 interface Props {
   params: Promise<{ type: string }>
 }

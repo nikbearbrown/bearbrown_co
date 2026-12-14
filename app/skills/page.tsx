@@ -4,6 +4,8 @@ import { Suspense } from 'react'
 import SkillBrowser from '@/components/skills/SkillBrowser'
 import { skills, toCard, REPO_URL } from '@/lib/skill-catalog'
 
+export const dynamic = 'error'
+
 export const metadata: Metadata = {
   title: 'Skills — read, understand, use | Bear Brown',
   description: `Search ${skills.length} Claude skills: what each one does, when it fires, how it is organised, and the full text to read before you install it.`,

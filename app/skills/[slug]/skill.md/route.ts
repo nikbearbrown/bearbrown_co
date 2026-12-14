@@ -1,6 +1,7 @@
 import { getSkill, skills } from '@/lib/skill-catalog'
 import { getSkillText } from '@/lib/skill-text'
 
+export const dynamic = 'error'
 export const dynamicParams = false
 export function generateStaticParams() { return skills.map(s => ({ slug: s.slug })) }
 
