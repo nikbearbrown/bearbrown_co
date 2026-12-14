@@ -2,11 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import MermaidDiagram from '@/components/agents/MermaidDiagram'
-import { getAgent, getAgentDetail, repositoryUrl, implementationStatus } from '@/lib/agent-catalog'
+import { agents, getAgent, getAgentDetail, repositoryUrl, implementationStatus } from '@/lib/agent-catalog'
 import { getWorkflow } from '@/lib/n8n-catalog'
-export const dynamicParams = true
-export const revalidate = 86400
-export function generateStaticParams() { return [] }
+export const dynamic = 'force-static'
+export const dynamicParams = false
+export function generateStaticParams() {
+  return agents.filter(({ slug }) => getAgentDetail(slug)).map(({ slug }) => ({ slug }))
+}
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const entry = getAgent((await params).slug)
   return entry ? { title: `${entry.title} | Agents · Bear Brown`, description: entry.description, alternates: { canonical: `https://www.bearbrown.co/agents/${entry.slug}` } } : { title: 'Agent not found | Bear Brown' }

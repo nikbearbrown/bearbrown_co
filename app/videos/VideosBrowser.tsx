@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState } from 'react'
 import { Search, X, ChevronLeft, ChevronRight } from 'lucide-react'
 
 interface Video {
@@ -25,55 +25,23 @@ function formatDate(dateStr: string | null): string {
 }
 
 export default function VideosBrowser({
-  pinnedVideos: initialPinned,
-  initialVideos,
-  initialTotal,
+  pinnedVideos: pinned,
+  videos,
 }: {
   pinnedVideos: Video[]
-  initialVideos: Video[]
-  initialTotal: number
+  videos: Video[]
 }) {
   const [query, setQuery] = useState('')
   const [activeTag, setActiveTag] = useState<string | null>(null)
   const [page, setPage] = useState(1)
-  const [videos, setVideos] = useState<Video[]>(initialVideos)
-  const [pinned, setPinned] = useState<Video[]>(initialPinned)
-  const [total, setTotal] = useState(initialTotal)
-  const [loading, setLoading] = useState(false)
-  const [allTags, setAllTags] = useState<string[]>([])
-
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
-
-  // Collect unique tags from all visible videos
-  useEffect(() => {
-    const tags = new Set<string>()
-    for (const v of [...pinned, ...videos]) {
-      if (v.tags) v.tags.forEach(t => tags.add(t))
-    }
-    setAllTags(Array.from(tags).sort())
-  }, [pinned, videos])
-
-  const fetchVideos = useCallback(async (p: number, tag: string | null) => {
-    setLoading(true)
-    try {
-      const params = new URLSearchParams({ page: String(p), limit: String(PAGE_SIZE) })
-      if (tag) params.set('tag', tag)
-      const res = await fetch(`/api/videos?${params}`)
-      const data = await res.json()
-      setVideos(data.videos)
-      setPinned(data.pinned)
-      setTotal(data.total)
-    } catch {
-      // keep current state on error
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (page === 1 && activeTag === null) return
-    fetchVideos(page, activeTag)
-  }, [page, activeTag, fetchVideos])
+  const allTags = Array.from(new Set([...pinned, ...videos].flatMap(video => video.tags ?? []))).sort()
+  const q = query.trim().toLowerCase()
+  const matches = videos.filter(video =>
+    (!activeTag || video.tags?.includes(activeTag)) &&
+    (!q || video.title.toLowerCase().includes(q) || video.description?.toLowerCase().includes(q) ||
+      video.tags?.some(tag => tag.toLowerCase().includes(q))))
+  const totalPages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE))
+  const filteredVideos = matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   function handleTagClick(tag: string) {
     if (activeTag === tag) {
@@ -84,17 +52,6 @@ export default function VideosBrowser({
     setPage(1)
   }
 
-  const filteredVideos = query.trim()
-    ? videos.filter(v => {
-        const q = query.toLowerCase()
-        return (
-          v.title.toLowerCase().includes(q) ||
-          v.description?.toLowerCase().includes(q) ||
-          v.tags?.some(t => t.toLowerCase().includes(q))
-        )
-      })
-    : videos
-
   return (
     <>
       {/* Search */}
@@ -103,13 +60,13 @@ export default function VideosBrowser({
         <input
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => { setQuery(e.target.value); setPage(1) }}
           placeholder="Search videos..."
           className="w-full pl-10 pr-10 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-ring"
         />
         {query && (
           <button
-            onClick={() => setQuery('')}
+            onClick={() => { setQuery(''); setPage(1) }}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
             <X className="h-4 w-4" />
@@ -164,9 +121,7 @@ export default function VideosBrowser({
       )}
 
       {/* Video list */}
-      {loading ? (
-        <p className="text-muted-foreground">Loading...</p>
-      ) : filteredVideos.length === 0 ? (
+      {filteredVideos.length === 0 ? (
         <p className="text-muted-foreground">
           {query ? `No videos matching "${query}".` : activeTag ? `No videos tagged "${activeTag}".` : 'No videos yet. Check back soon.'}
         </p>

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import sections from '@/.generated/sections.json'
-import articles from '@/.generated/articles.json'
+import sections from '@/data/public-content/sections.json'
+import articles from '@/data/public-content/articles.json'
 
 export const dynamicParams = false
 export function generateStaticParams() {

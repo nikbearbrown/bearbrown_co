@@ -2,9 +2,14 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { join } from 'path'
 import { existsSync } from 'fs'
+import { listPublishedHtmlSlugs } from '@/lib/html-meta'
 import { scanBooks } from '@/lib/book-meta'
 
-export const dynamic = 'force-dynamic'
+export const dynamic = 'force-static'
+export const dynamicParams = false
+export function generateStaticParams({ params }: { params: { slug: string } }) {
+  return listPublishedHtmlSlugs(join(process.cwd(), 'public', 'books', params.slug)).map(chapter => ({ chapter }))
+}
 
 export async function generateMetadata({
   params,

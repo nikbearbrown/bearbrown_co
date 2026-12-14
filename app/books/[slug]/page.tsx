@@ -5,7 +5,11 @@ import { scanBooks } from '@/lib/book-meta'
 import { Badge } from '@/components/ui/badge'
 import { BookOpen } from 'lucide-react'
 
-export const dynamic = 'force-dynamic'
+export const dynamic = 'force-static'
+export const dynamicParams = false
+export function generateStaticParams() {
+  return scanBooks(join(process.cwd(), 'public', 'books')).map(({ slug }) => ({ slug }))
+}
 
 export async function generateMetadata({
   params,

@@ -6,9 +6,11 @@ import WorkflowPreview from '@/components/agents/WorkflowPreview'
 import { NodeCategoryBadge } from '@/components/agents/NodeCategoryIcon'
 import { getWorkflow, getWorkflowDetail, repositoryUrl, workflows } from '@/lib/n8n-catalog'
 
-export const dynamicParams = true
-export const revalidate = 86400
-export function generateStaticParams() { return [] }
+export const dynamic = 'force-static'
+export const dynamicParams = false
+export function generateStaticParams() {
+  return workflows.filter(({ slug }) => getWorkflowDetail(slug)).map(({ slug }) => ({ slug }))
+}
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const entry = getWorkflow((await params).slug)
   if (!entry) return { title: 'Workflow not found | Bear Brown' }

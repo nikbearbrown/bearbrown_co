@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import posts from '@/.generated/posts.json'
+import posts from '@/data/public-content/posts.json'
 import { getReadingTime } from '@/lib/utils'
 import BlogVizHydrator from '@/components/BlogVizHydrator/BlogVizHydrator'
 

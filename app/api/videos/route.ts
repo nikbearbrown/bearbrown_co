@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import publishedVideos from '@/.generated/videos.json'
+import publishedVideos from '@/data/public-content/videos.json'
 
 const pinned = publishedVideos.filter(video => video.pinned)
 const unpinned = publishedVideos.filter(video => !video.pinned)

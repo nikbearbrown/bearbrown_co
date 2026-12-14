@@ -1,7 +1,7 @@
 import { join } from 'path'
 import { readFileSync } from 'fs'
 import type { Metadata } from 'next'
-import tools from '@/.generated/tools.json'
+import tools from '@/data/public-content/tools.json'
 import { scanHtmlDir } from '@/lib/html-meta'
 import ToolsBrowser from './ToolsBrowser'
 

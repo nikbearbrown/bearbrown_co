@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import posts from '@/.generated/posts.json'
+import posts from '@/data/public-content/posts.json'
 
 export const dynamic = 'force-static'
 export function GET() {

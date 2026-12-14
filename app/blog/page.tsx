@@ -1,4 +1,4 @@
-import posts from '@/.generated/posts.json'
+import posts from '@/data/public-content/posts.json'
 import type { Metadata } from 'next'
 import BlogFeed from './BlogFeed'
 

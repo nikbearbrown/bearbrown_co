@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { join } from 'path'
-import tools from '@/.generated/tools.json'
+import tools from '@/data/public-content/tools.json'
 import { scanHtmlDir } from '@/lib/html-meta'
 
 export const dynamic = 'force-static'

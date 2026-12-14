@@ -93,3 +93,17 @@ export function scanHtmlSubdirs(dir: string): GroupedHtmlDocs[] {
 
   return groups
 }
+
+/** Enumerate the same public .html files accepted by the catch-all viewer. */
+export function listPublishedHtmlSlugs(dir: string): string[][] {
+  try {
+    return readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
+      .flatMap(entry => {
+        if (entry.isDirectory()) return listPublishedHtmlSlugs(join(dir, entry.name))
+          .map(parts => [entry.name, ...parts])
+        return entry.isFile() && entry.name.endsWith('.html') ? [[entry.name.slice(0, -5)]] : []
+      })
+  } catch {
+    return []
+  }
+}

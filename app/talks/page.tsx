@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { scanHtmlSubdirs } from '@/lib/html-meta'
 import TalksBrowser from './TalksBrowser'
 
-export const dynamic = 'force-dynamic'
+export const dynamic = 'force-static'
 
 export const metadata: Metadata = {
   title: 'Talks - Bear Brown',

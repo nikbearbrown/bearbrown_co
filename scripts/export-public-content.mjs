@@ -4,7 +4,7 @@ import nextEnv from '@next/env'
 
 nextEnv.loadEnvConfig(process.cwd())
 if (!process.env.DATABASE_URL) {
-  console.error('Public content build requires DATABASE_URL. Refusing to build with an empty snapshot.')
+  console.error('Refreshing public content requires DATABASE_URL. Regular builds use the reviewed files already in Git.')
   process.exit(1)
 }
 
@@ -23,10 +23,11 @@ try {
     sql`SELECT id, section_id, slug, title, subtitle, excerpt, content, original_url, published_at, to_jsonb(substack_articles)->>'display_date' AS display_date
         FROM substack_articles ORDER BY published_at DESC, slug`,
   ], { isolationLevel: 'RepeatableRead', readOnly: true })
-  mkdirSync('.generated', { recursive: true })
+  const output = process.argv[2] ?? '.generated'
+  mkdirSync(output, { recursive: true })
   for (const [key, rows] of Object.entries({ posts, videos, tools, sections, articles })) {
-    writeFileSync(`.generated/${key}.json.tmp`, JSON.stringify(rows), { mode: 0o600 })
-    renameSync(`.generated/${key}.json.tmp`, `.generated/${key}.json`)
+    writeFileSync(`${output}/${key}.json.tmp`, JSON.stringify(rows), { mode: 0o600 })
+    renameSync(`${output}/${key}.json.tmp`, `${output}/${key}.json`)
     console.log(`Public snapshot: ${rows.length} ${key}`)
   }
 } catch {

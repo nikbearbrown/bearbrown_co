@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { scanHtmlSubdirs } from '@/lib/html-meta'
 import DevBrowser from './DevBrowser'
 
-export const dynamic = 'force-dynamic'
+export const dynamic = 'force-static'
 
 export const metadata: Metadata = {
   title: 'Dev Docs - Bear Brown',

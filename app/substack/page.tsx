@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import sections from '@/.generated/sections.json'
+import sections from '@/data/public-content/sections.json'
 import {
   Card,
   CardContent,

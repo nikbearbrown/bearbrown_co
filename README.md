@@ -104,3 +104,7 @@ starting `npm run dev`, and rerun it when you need fresher content.
 
 A failed snapshot fails the build; do not replace it with an empty catalog.
 The admin and future builds still require the database.
+
+### Refreshing public snapshots
+
+Public builds read the reviewed JSON in `data/public-content/` and do not need DATABASE_URL. To publish content changes from the admin database, run `npm run snapshot:public` with an authorized read-only connection, review the published-only files in `.generated/`, then copy the approved files to `data/public-content/` and deploy. Never commit drafts or connection strings. The admin area still needs its own credentials and access controls.

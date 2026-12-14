@@ -1,4 +1,4 @@
-import publishedVideos from '@/.generated/videos.json'
+import publishedVideos from '@/data/public-content/videos.json'
 import type { Metadata } from 'next'
 import VideosBrowser from './VideosBrowser'
 
@@ -11,9 +11,7 @@ export const metadata: Metadata = {
 
 export default async function VideosPage() {
   const pinned = publishedVideos.filter(video => video.pinned)
-  const unpinned = publishedVideos.filter(video => !video.pinned)
-  const videos = unpinned.slice(0, 5)
-  const total = unpinned.length
+  const videos = publishedVideos.filter(video => !video.pinned)
 
   return (
     <div className="container px-4 md:px-6 mx-auto py-12">
@@ -24,8 +22,7 @@ export default async function VideosPage() {
         </p>
         <VideosBrowser
           pinnedVideos={pinned}
-          initialVideos={videos}
-          initialTotal={total}
+          videos={videos}
         />
       </div>
     </div>
