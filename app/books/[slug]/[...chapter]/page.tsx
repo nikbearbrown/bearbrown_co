@@ -7,8 +7,9 @@ import { scanBooks } from '@/lib/book-meta'
 
 export const dynamic = 'force-static'
 export const dynamicParams = false
-export function generateStaticParams({ params }: { params: { slug: string } }) {
-  return listPublishedHtmlSlugs(join(process.cwd(), 'public', 'books', params.slug)).map(chapter => ({ chapter }))
+export function generateStaticParams({ params }: { params: { slug?: string } }) {
+  // Next can also call the child with no parent params when the books catalog is empty.
+  return params.slug ? listPublishedHtmlSlugs(join(process.cwd(), 'public', 'books', params.slug)).map(chapter => ({ chapter })) : []
 }
 
 export async function generateMetadata({
