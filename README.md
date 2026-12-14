@@ -90,21 +90,18 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ### Publishing blog posts, videos, tools, and newsletter articles
 
-The authenticated admin tools still save changes to Neon. A successful deployment
-publishes those changes: redeploy after editing or unpublishing content. Until
-then the live site serves the last successful build.
+The authenticated admin tools still save changes to Neon. Public pages and the
+sitemap build from reviewed files in `data/public-content/`; normal builds and
+local development do not need Neon or `DATABASE_URL`.
 
-`npm run build` takes a read-only snapshot of the public content, then generates
-the public pages and sitemap. Draft blog posts and videos are omitted.
-The snapshot stays in the gitignored `.generated/` directory and is not served
-as a public file. The public video feed still supports pagination and tag filters
-but reads the same snapshot, not Neon. For local development, run
-`npm run snapshot:public` with the project's `DATABASE_URL` configured before
-starting `npm run dev`, and rerun it when you need fresher content.
+1. With an authorized read-only connection, run `npm run snapshot:public`.
+2. Review the published-only files in the gitignored `.generated/` directory.
+   Do not publish drafts, credentials, or data not intended for the public site.
+3. Copy the approved five JSON files to `data/public-content/`, commit, and deploy.
+   To unpublish a record, refresh and deploy the snapshot; changing the admin
+   record alone does not remove the already-published static page.
 
-A failed snapshot fails the build; do not replace it with an empty catalog.
-The admin and future builds still require the database.
-
-### Refreshing public snapshots
-
-Public builds read the reviewed JSON in `data/public-content/` and do not need DATABASE_URL. To publish content changes from the admin database, run `npm run snapshot:public` with an authorized read-only connection, review the published-only files in `.generated/`, then copy the approved files to `data/public-content/` and deploy. Never commit drafts or connection strings. The admin area still needs its own credentials and access controls.
+If export fails, retain the last reviewed snapshot. The public video browser
+filters and paginates locally. The legacy video API also reads the snapshot.
+Only the protected editor and its administrative actions require a live
+database. No background database sync is required to serve the public site.
